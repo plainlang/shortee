@@ -17,6 +17,7 @@ requires:
 
 - :ShortenForm: is the form on the home page, below the hero, with browser autocomplete off.
   - URL field: label `URL` followed by a red `*`, input named `url`, type `url`, required
+  - alias field: below the URL field, label `Alias`, input named `alias`, type `text`, optional
   - a `Submit` button in :PrimaryColor:, right-aligned
 
 - :ResultArea: is the area below :ShortenForm: that shows the outcome of the last submission.
@@ -37,14 +38,17 @@ requires:
 `GET /` shows :ShortenForm: below the hero, with the URL field empty and :ResultArea: empty; submitting it with a valid URL stores a new :ShortUrl:.
 - While a submission is pending, the `Submit` button is disabled and shows a spinner.
 - `url` is the URL field value with surrounding whitespace removed.
-- `alias` is a new :GeneratedAlias: that no :ShortUrl: has yet.
+- `alias` is the alias field value with surrounding whitespace removed; when that is empty, a new :GeneratedAlias: that no :ShortUrl: has yet.
 - :ResultArea: shows a success :Alert: `Your new URL has been created successfully!`.
-- The URL field is then empty.
+- The URL field and the alias field are then empty.
 
 # validate-input
 :ShortenForm: rejects an invalid URL field value: nothing is stored and the URL field keeps the submitted value.
 - A value that, after removing surrounding whitespace, is not an absolute URL: :ResultArea: stays empty, the message `URL does not have a valid format` shows in red under the URL field, and the URL field has `aria-invalid="true"` and a red outline.
 - A URL whose origin equals :BaseUrl:: :ResultArea: shows an error :Alert: `Invalid host`.
+- A non-empty alias field value that, after removing surrounding whitespace, is longer than 32 characters or has a character other than `A`-`Z`, `a`-`z`, `0`-`9`, `-`, `_`: :ResultArea: stays empty, the message `Alias must be 1 to 32 letters, digits, - or _` shows in red under the alias field, and the alias field has `aria-invalid="true"` and a red outline.
+- An alias that a :ShortUrl: already has: the same, with the message `Alias is already in use`.
+- The alias field keeps the submitted value.
 
 # result-urls
 Below the success :Alert:, :ResultArea: shows two entries, separated by horizontal rules, under a visually hidden level-2 heading `Shortened URL Result`.

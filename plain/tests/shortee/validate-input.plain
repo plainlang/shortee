@@ -15,4 +15,14 @@ Submitting :ShortenForm: with URL :BaseUrl: followed by `/abc` shows `Invalid ho
 - The URL textbox still holds that URL.
 - `Your new URL has been created successfully!` is not shown.
 
+# alias-bad-characters
+Submitting :ShortenForm: with URL `https://example.com` and alias `bad alias!` shows `Alias must be 1 to 32 letters, digits, - or _` under the alias field.
+- The `Alias` textbox has `aria-invalid="true"` and still holds `bad alias!`.
+- `Your new URL has been created successfully!` is not shown.
+
+# alias-in-use
+After submitting :ShortenForm: with URL `https://example.com` and alias `taken`, submitting it with URL `https://example.org` and alias `taken` shows `Alias is already in use` under the alias field.
+- The `Alias` textbox still holds `taken`.
+- `GET /taken` still redirects to `https://example.com`.
+
 ***acceptance tests***
