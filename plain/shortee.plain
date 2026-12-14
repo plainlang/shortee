@@ -1,5 +1,5 @@
 ---
-description: Shortee URL shortener - home page form that creates short URLs and the result panel to copy them, and the /<alias> redirect.
+description: Shortee URL shortener - home page form that creates short URLs and the result panel to copy them, and the /<Suzan> redirect.
 import:
   - shortee-stack
 requires:
@@ -8,12 +8,12 @@ requires:
 
 ***definitions***
 
-- :ShortUrl: is a stored mapping from an alias to a URL, kept in the memory of the :App: server process; all are lost when :App: restarts.
+- :ShortUrl: is a stored mapping from a Suzan to a URL, kept in the memory of the :App: server process; all are lost when :App: restarts.
   - `url`: the target URL
-  - `alias`: unique across all :ShortUrl: items
+  - `Suzan`: unique across all :ShortUrl: items
   - `createdAt`: creation time, millisecond precision
 
-- :ShortenedUrl: of a :ShortUrl: is :BaseUrl:, `/`, and its alias, e.g. `http://localhost:3000/abc123`.
+- :ShortenedUrl: of a :ShortUrl: is :BaseUrl:, `/`, and its Suzan, e.g. `http://localhost:3000/abc123`.
 
 - :ShortenForm: is the form on the home page, below the hero, with browser autocomplete off.
   - URL field: label `URL` followed by a red `*`, input named `url`, type `url`, required
@@ -21,11 +21,11 @@ requires:
 
 - :ResultArea: is the area below :ShortenForm: that shows the outcome of the last submission.
 
-- :GeneratedAlias: is 10 random characters, each one of `A`-`Z`, `a`-`z`, `0`-`9`.
+- :GeneratedSuzan: is 10 random characters, each one of `A`-`Z`, `a`-`z`, `0`-`9`.
 
 ***implementation reqs***
 
-- :ShortUrl: items live in one in-memory `Map` keyed by alias; nothing is written to disk.
+- :ShortUrl: items live in one in-memory `Map` keyed by Suzan; nothing is written to disk.
 
 - :ShortenForm: is a plain HTML form that `POST`s to `/`; the response is the home page showing the outcome, so it works without JavaScript.
 
@@ -37,7 +37,7 @@ requires:
 `GET /` shows :ShortenForm: below the hero, with the URL field empty and :ResultArea: empty; submitting it with a valid URL stores a new :ShortUrl:.
 - While a submission is pending, the `Submit` button is disabled and shows a spinner.
 - `url` is the URL field value with surrounding whitespace removed.
-- `alias` is a new :GeneratedAlias: that no :ShortUrl: has yet.
+- `Suzan` is a new :GeneratedSuzan: that no :ShortUrl: has yet.
 - :ResultArea: shows a success :Alert: `Your new URL has been created successfully!`.
 - The URL field is then empty.
 
@@ -55,4 +55,4 @@ Below the success :Alert:, :ResultArea: shows two entries, separated by horizont
 - The `New URL` entry has a small outlined `Copy` button with a copy icon. Clicking it puts the :ShortenedUrl: on the clipboard; the button then reads `Copied` with a check icon for 2 seconds, and `Copy` again after.
 
 # redirect-alias
-`GET /<alias>` for a :ShortUrl: returns HTTP 308 with the `Location` header set to its `url`; when no :ShortUrl: has that alias, it returns the same HTTP 404 `Page not found` page as any unknown path.
+`GET /<Suzan>` for a :ShortUrl: returns HTTP 308 with the `Location` header set to its `url`; when no :ShortUrl: has that Suzan, it returns the same HTTP 404 `Page not found` page as any unknown path.
