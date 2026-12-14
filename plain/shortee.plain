@@ -17,6 +17,7 @@ requires:
 
 - :ShortenForm: is the form on the home page, below the hero, with browser autocomplete off.
   - URL field: label `URL` followed by a red `*`, input named `url`, type `url`, required
+  - Alias field: below the URL field, label `Alias`, input named `alias`, type `text`, optional
   - a `Submit` button in :PrimaryColor:, right-aligned
 
 - :ResultArea: is the area below :ShortenForm: that shows the outcome of the last submission.
@@ -37,9 +38,9 @@ requires:
 `GET /` shows :ShortenForm: below the hero, with the URL field empty and :ResultArea: empty; submitting it with a valid URL stores a new :ShortUrl:.
 - While a submission is pending, the `Submit` button is disabled and shows a spinner.
 - `url` is the URL field value with surrounding whitespace removed.
-- `alias` is a new :GeneratedAlias: that no :ShortUrl: has yet.
+- `alias` is the Alias field value with surrounding whitespace removed; when that is empty, it is a new :GeneratedAlias: that no :ShortUrl: has yet.
 - :ResultArea: shows a success :Alert: `Your new URL has been created successfully!`.
-- The URL field is then empty.
+- The URL field and the Alias field are then empty.
 
 # validate-input
 :ShortenForm: rejects an invalid URL field value: nothing is stored and the URL field keeps the submitted value.
@@ -53,6 +54,12 @@ Below the success :Alert:, :ResultArea: shows two entries, separated by horizont
 - Each link opens in a new tab with `rel="noopener noreferrer"` and ends with an external-link icon.
 - Under each link: `<n> characters`, where `<n>` is the length of that URL.
 - The `New URL` entry has a small outlined `Copy` button with a copy icon. Clicking it puts the :ShortenedUrl: on the clipboard; the button then reads `Copied` with a check icon for 2 seconds, and `Copy` again after.
+
+# custom-alias
+:ShortenForm: rejects an invalid custom alias: nothing is stored and both fields keep the submitted values.
+- A non-empty Alias field value, after removing surrounding whitespace, that has a character other than `A`-`Z`, `a`-`z`, `0`-`9`, `-` or `_`, or more than 30 characters: the message `Alias may only have letters, digits, - and _, up to 30 characters` shows in red under the Alias field, and the Alias field has `aria-invalid="true"` and a red outline.
+- An alias that a :ShortUrl: already has: the message `Alias is already taken` shows in the same way.
+- :ResultArea: stays empty in both cases.
 
 # redirect-alias
 `GET /<alias>` for a :ShortUrl: returns HTTP 308 with the `Location` header set to its `url`; when no :ShortUrl: has that alias, it returns the same HTTP 404 `Page not found` page as any unknown path.
