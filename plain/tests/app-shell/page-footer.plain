@@ -1,0 +1,17 @@
+---
+module: app-shell
+func_id: page-footer
+---
+
+***conformance tests***
+
+# footer-link
+On `GET /`, the footer shows the text `Built in a regenerative software factory.` as a link with `href="https://www.codeplain.ai/"`.
+
+# footer-below-content
+On `GET /`, the footer comes after the page content in document order.
+
+# footer-on-not-found
+On `GET /unknown-path`, the footer shows the same link as on `GET /`.
+
+***acceptance tests***
