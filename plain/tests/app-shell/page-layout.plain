@@ -16,4 +16,10 @@ On `GET /`, the `<html>` element has `lang="en"`.
 - a level-1 heading `Shortee`
 - the text `Shortee is an open source URL shortener demo.`
 
+# footer-link
+On `GET /`, the footer, after the page content, has a link `Built in a regenerative software factory.` with `href="https://www.codeplain.ai/"`.
+
+# footer-on-404
+On `GET /nonexistent`, the footer has the same link.
+
 ***acceptance tests***

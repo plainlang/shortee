@@ -7,9 +7,10 @@ import:
 ***functional specs***
 
 # page-layout
-Every page has a header and the page content.
+Every page has a header, the page content and a footer, in this order.
 - The `<html>` element has `lang="en"`.
 - The header holds a link with text :AppTitle: to `/`.
+- The footer holds a link with text `Built in a regenerative software factory.` to `https://www.codeplain.ai/`.
 - The page content is centered, at most 640 px wide.
 - The page background is `#090909`.
 - The content of the home page `GET /` is the hero:
