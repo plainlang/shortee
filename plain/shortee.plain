@@ -17,6 +17,7 @@ base:
 
 - :ShortenForm: is the form on the home page, below the hero, with browser autocomplete off.
   - URL field: label `URL` followed by a red `*`, input named `url`, type `url`, required
+  - Alias field: below the URL field, label `Alias` (optional), input named `alias`, type `text`
   - a `Submit` button in :PrimaryColor:, right-aligned
 
 - :ResultArea: is the area below :ShortenForm: that shows the outcome of the last submission.
@@ -37,9 +38,9 @@ base:
 `GET /` shows :ShortenForm: below the hero, with the URL field empty and :ResultArea: empty; submitting it with a valid URL stores a new :ShortUrl:.
 - While a submission is pending, the `Submit` button is disabled and shows a spinner.
 - `url` is the URL field value with surrounding whitespace removed.
-- `alias` is a new :GeneratedAlias: that no :ShortUrl: has yet.
+- `alias` is a new :GeneratedAlias: that no :ShortUrl: has yet, unless the Alias field is filled (see `custom-alias`).
 - :ResultArea: shows a success :Alert: `Your new URL has been created successfully!`.
-- The URL field is then empty.
+- The URL field and the Alias field are then empty.
 
 # validate-input
 :ShortenForm: rejects an invalid URL field value: nothing is stored and the URL field keeps the submitted value.
@@ -56,3 +57,10 @@ Below the success :Alert:, :ResultArea: shows two entries, separated by horizont
 
 # redirect-alias
 `GET /<alias>` for a :ShortUrl: returns HTTP 308 with the `Location` header set to its `url`; when no :ShortUrl: has that alias, it returns the same HTTP 404 `Page not found` page as any unknown path.
+
+# custom-alias
+When the Alias field of :ShortenForm: is filled, the new :ShortUrl: gets that value, with surrounding whitespace removed, as its `alias`; an Alias field that is empty or only whitespace leaves the choice to `create-short-url`.
+- An alias is valid when it has 1 to 32 characters, each one of `A`-`Z`, `a`-`z`, `0`-`9`, `-`, `_`.
+- An invalid alias: nothing is stored, :ResultArea: stays empty, the message `Alias can only have letters, digits, - and _ (max 32)` shows in red under the Alias field, and the Alias field has `aria-invalid="true"` and a red outline.
+- An alias that an existing :ShortUrl: has: nothing is stored and :ResultArea: shows an error :Alert: `Alias is already in use`.
+- When a submission is rejected, the URL field and the Alias field keep the submitted values.
