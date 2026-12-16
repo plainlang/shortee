@@ -1,0 +1,23 @@
+---
+module: shortee
+func_id: custom-alias
+---
+
+***conformance tests***
+
+# create-with-alias
+Submitting :ShortenForm: with URL `https://example.com/a` and alias `my-link` shows `Your new URL has been created successfully!`.
+- The `New URL` link is :BaseUrl: followed by `/my-link`.
+- Both fields are empty.
+
+# alias-bad-format
+Submitting :ShortenForm: with URL `https://example.com/a` and alias `bad alias!` shows `Alias must be 1-30 letters, digits, - or _` under the alias field.
+- The alias textbox has `aria-invalid="true"` and still holds `bad alias!`.
+- `Your new URL has been created successfully!` is not shown.
+
+# alias-taken
+After creating alias `taken1` for `https://example.com/a`, submitting :ShortenForm: with URL `https://example.com/b` and alias `taken1` shows `Alias already in use`.
+- `Your new URL has been created successfully!` is not shown.
+- `GET /taken1` still redirects to `https://example.com/a`.
+
+***acceptance tests***
