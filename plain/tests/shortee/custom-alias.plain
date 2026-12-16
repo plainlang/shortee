@@ -1,0 +1,17 @@
+---
+module: shortee
+func_id: custom-alias
+---
+
+***conformance tests***
+
+# alias-invalid-chars
+Submitting :ShortenForm: with URL `https://example.com` and alias `my alias!` shows `Alias must be 3-30 letters, digits, - or _` under the alias field.
+- The alias textbox has `aria-invalid="true"` and still holds `my alias!`.
+- `Your new URL has been created successfully!` is not shown.
+
+# alias-taken
+After submitting :ShortenForm: with URL `https://example.com` and alias `taken-1`, submitting it with URL `https://example.org` and alias `taken-1` shows `Alias is already taken`.
+- `Your new URL has been created successfully!` is not shown.
+
+***acceptance tests***
