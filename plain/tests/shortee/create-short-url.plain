@@ -12,4 +12,10 @@ func_id: create-short-url
 Submitting :ShortenForm: with URL `https://example.com/some/path` shows `Your new URL has been created successfully!`.
 - The URL textbox is empty.
 
+# create-url-custom-alias
+Submitting :ShortenForm: with URL `https://example.com/some/path` and Alias `my-link` shows `Your new URL has been created successfully!`.
+- The `New URL` link is :BaseUrl: followed by `/my-link`.
+- `GET /my-link` returns HTTP 308 with `Location` `https://example.com/some/path`.
+- The URL and Alias textboxes are empty.
+
 ***acceptance tests***
