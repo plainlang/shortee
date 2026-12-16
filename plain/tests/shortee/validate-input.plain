@@ -15,4 +15,14 @@ Submitting :ShortenForm: with URL :BaseUrl: followed by `/abc` shows `Invalid ho
 - The URL textbox still holds that URL.
 - `Your new URL has been created successfully!` is not shown.
 
+# alias-bad-characters
+Submitting :ShortenForm: with URL `https://example.com` and alias `my link!` shows `Alias may only contain letters and digits` under the alias field.
+- The alias textbox has `aria-invalid="true"` and still holds `my link!`.
+- `Your new URL has been created successfully!` is not shown.
+
+# alias-taken
+After a submission with URL `https://example.com` and alias `taken1`, submitting :ShortenForm: with URL `https://example.org` and alias `taken1` shows `Alias is already taken` under the alias field.
+- `Your new URL has been created successfully!` is not shown.
+- `GET /taken1` still redirects to `https://example.com`.
+
 ***acceptance tests***

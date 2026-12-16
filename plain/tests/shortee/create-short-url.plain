@@ -6,10 +6,16 @@ func_id: create-short-url
 ***conformance tests***
 
 # empty-form
-`GET /` shows a textbox labelled `URL` (required, type `url`, empty), an enabled `Submit` button, and no text `Your new URL has been created successfully!`.
+`GET /` shows a textbox labelled `URL` (required, type `url`, empty), an empty optional textbox labelled `Alias` below it, an enabled `Submit` button, and no text `Your new URL has been created successfully!`.
 
 # create-url
 Submitting :ShortenForm: with URL `https://example.com/some/path` shows `Your new URL has been created successfully!`.
 - The URL textbox is empty.
+
+# create-url-custom-alias
+Submitting :ShortenForm: with URL `https://example.com/some/path` and alias `myLink1` shows `Your new URL has been created successfully!`.
+- The `New URL` link is :BaseUrl: followed by `/myLink1`.
+- The URL and alias textboxes are empty.
+- `GET /myLink1` returns HTTP 308 with `Location` `https://example.com/some/path`.
 
 ***acceptance tests***
