@@ -1,0 +1,13 @@
+---
+module: shortee
+func_id: qr-code-link
+---
+
+***conformance tests***
+
+# link-in-new-url-entry
+After creating a short URL for `https://example.com/qr-link`, the page has one link `QR code`, after the `Copy` button and before the link `Shorten another`.
+- Its href is `/<alias>/qr.png`, where `<alias>` is the last path segment of the `New URL` link's href.
+- A `GET` of that href returns HTTP 200 with `Content-Type` `image/png`.
+
+***acceptance tests***

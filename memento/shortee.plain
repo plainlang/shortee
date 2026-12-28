@@ -15,6 +15,10 @@ base:
 
 - :ShortenedUrl: of a :ShortUrl: is :BaseUrl:, `/`, and its alias, e.g. `http://localhost:3000/abc123`.
 
+- :QrCode: of a :ShortUrl: is a PNG image of a QR code that encodes its :ShortenedUrl:.
+  - 512 by 512 pixels
+  - black on white, with a white margin at least 4 QR modules wide on every side
+
 - :ShortenForm: is the form on the home page, below the hero, with browser autocomplete off.
   - URL field: label `URL` followed by a red `*`, input named `url`, type `url`, required
   - a `Shorten it` button in :PrimaryColor:, right-aligned
@@ -75,8 +79,8 @@ base:
 Below the success :Alert:, :ResultArea: shows two entries, separated by horizontal rules, under a visually hidden level-2 heading `Shortened URL Result`.
 - A level-3 heading `Old URL`, then a link to the stored `url`, with the URL as its text.
 - A level-3 heading `New URL`, then a link to the :ShortenedUrl:, with the URL as its text.
-- Each link opens in a new tab with `rel="noopener noreferrer"` and ends with an external-link icon.
-- Under each link: `<n> characters`, where `<n>` is the length of that URL.
+- Each of these two links opens in a new tab with `rel="noopener noreferrer"` and ends with an external-link icon.
+- Under each of these two links:`<n> characters`, where `<n>` is the length of that URL.
 - The `New URL` entry has a small outlined `Copy` button with a copy icon. Clicking it puts the :ShortenedUrl: on the clipboard; the button then reads `Copied` with a check icon for 2 seconds, and `Copy` again after.
 
 # redirect-alias
@@ -93,3 +97,15 @@ After a successful submission, :ResultArea: ends with a link `Shorten another` t
 - It opens in the same tab.
 - It looks like the `Shorten it` button: in :PrimaryColor:, right-aligned.
 - It is not shown on `GET /` or after a rejected submission.
+
+# qr-code-image
+`GET /<alias>/qr.png` for a :ShortUrl: returns HTTP 200 with its :QrCode: and `Content-Type` `image/png`; when no :ShortUrl: has that alias, it returns the same HTTP 404 `Page not found` page as any unknown path.
+- :App: generates the :QrCode: itself on each request, without an external service, and does not store it.
+
+# qr-code-link
+The `New URL` entry ends with a link `QR code` to `/<alias>/qr.png`, below the character count and the `Copy` button.
+- Clicking it shows the :QrCode: below the link on the same page, 256 by 256 CSS pixels, with the alt text `QR code for <ShortenedUrl>`, where `<ShortenedUrl>` is the :ShortenedUrl:.
+- Under the :QrCode: is a `Download` button that looks like the `Copy` button, with a download icon. Clicking it downloads the :QrCode: as `shortee-<alias>.png`.
+- The :QrCode: and the `Download` button are not visible before the click, and stay visible after it until the visitor leaves the page.
+- The page requests the :QrCode: only after the click.
+- Without JavaScript, the link opens the :QrCode: itself in the same tab.

@@ -1,0 +1,15 @@
+---
+module: shortee
+func_id: qr-code-image
+---
+
+***conformance tests***
+
+# png-image
+After creating a short URL for `https://example.com/qr`, a `GET` of the `New URL` link's href followed by `/qr.png` returns HTTP 200 with `Content-Type` `image/png`.
+- The body is a PNG image, 512 pixels wide and 512 pixels high.
+
+# image-per-short-url
+After creating two short URLs, both for `https://example.com/same`, the images at their two `New URL` hrefs followed by `/qr.png` differ.
+
+***acceptance tests***
