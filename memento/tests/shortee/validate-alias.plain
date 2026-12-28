@@ -1,0 +1,34 @@
+---
+module: shortee
+func_id: validate-alias
+---
+
+***conformance tests***
+
+# alias-bad-format
+Submitting :ShortenForm: with URL `https://example.com/a` and alias `my alias!` shows `Alias must be 1 to 50 letters, digits, hyphens or underscores` under the Alias field.
+- The Alias textbox has `aria-invalid="true"` and still holds `my alias!`.
+- The URL textbox still holds `https://example.com/a`.
+- `Your new URL has been created successfully!` is not shown.
+
+# alias-length-limit
+Submitting :ShortenForm: with URL `https://example.com/a` and an alias of 51 letters `a` shows `Alias must be 1 to 50 letters, digits, hyphens or underscores`.
+- With an alias of 50 letters `a` instead, it shows `Your new URL has been created successfully!`.
+
+# alias-taken
+After creating a short URL for `https://example.com/first` with alias `taken-alias`, submitting :ShortenForm: with URL `https://example.com/second` and alias `taken-alias` shows `Alias is already taken` under the Alias field.
+- The Alias textbox has `aria-invalid="true"` and still holds `taken-alias`.
+- The URL textbox still holds `https://example.com/second`.
+- `Your new URL has been created successfully!` is not shown.
+- `GET /taken-alias`, without following redirects, returns HTTP 308 with `Location` `https://example.com/first`.
+
+# alias-case-sensitive
+After creating a short URL with alias `Case-Alias`, creating one with alias `case-alias` shows `Your new URL has been created successfully!`.
+
+# both-fields-invalid
+Submitting :ShortenForm: with URL `not a url` and alias `my alias!` shows both `URL does not have a valid format` and `Alias must be 1 to 50 letters, digits, hyphens or underscores`.
+
+# own-host-and-invalid-alias
+Submitting :ShortenForm: with URL :BaseUrl: followed by `/abc` and alias `my alias!` shows both `Invalid host` and `Alias must be 1 to 50 letters, digits, hyphens or underscores`.
+
+***acceptance tests***

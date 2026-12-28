@@ -15,6 +15,12 @@ After creating a short URL for `https://example.com/abc`, the page shows:
 # trimmed-url
 After creating a short URL for `  https://example.com/abc  `, the `Old URL` link has text and href `https://example.com/abc`.
 
+# custom-alias-url
+After creating a short URL with alias `  My_alias-1  `, the `New URL` link has text and href :BaseUrl: followed by `/My_alias-1`.
+
+# blank-alias-url
+After creating a short URL with an alias of 3 spaces, the `New URL` link has text and href :BaseUrl:, `/`, and 10 letters or digits.
+
 # copy-button
 After creating a short URL, the `New URL` entry has a button `Copy`.
 

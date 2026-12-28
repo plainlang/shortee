@@ -10,6 +10,10 @@ Submitting :ShortenForm: with URL `not a url` shows `URL does not have a valid f
 - The URL textbox has `aria-invalid="true"` and still holds `not a url`.
 - `Your new URL has been created successfully!` is not shown.
 
+# alias-kept
+Submitting :ShortenForm: with URL `not a url` and alias `kept-alias` shows `URL does not have a valid format`.
+- The Alias textbox still holds `kept-alias`.
+
 # own-host-rejected
 Submitting :ShortenForm: with URL :BaseUrl: followed by `/abc` shows `Invalid host`.
 - The URL textbox still holds that URL.
