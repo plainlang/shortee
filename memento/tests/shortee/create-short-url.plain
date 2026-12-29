@@ -15,4 +15,7 @@ Submitting :ShortenForm: with URL `https://example.com/some/path` and the alias 
 # create-url-with-alias
 Submitting :ShortenForm: with URL `https://example.com/some/path` and alias `create-with-alias` shows `Your new URL has been created successfully!`.
 
+# home-looks-like-mockup
+`GET /` looks like the mockup `home`.
+
 ***acceptance tests***

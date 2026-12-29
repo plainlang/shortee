@@ -1,6 +1,7 @@
 #!/bin/bash
 # Prepares the environment the conformance tests of a generated Node.js (Express) build run against:
-# stages the build, installs dependencies (plus cheerio) and runs the production build, once.
+# stages the build, installs dependencies (plus the test packages and the Chromium of Playwright) and runs the
+# production build, once.
 # run_conformance_tests_node.sh (activate-only) then attaches to the prepared working folder.
 # Run it again after every change to the build folder.
 # Usage: prepare_environment_node.sh <build_folder>
@@ -93,12 +94,25 @@ export PNPM_STORE_DIR="$CACHE_FOLDER/pnpm-store"
 export CI=true
 echo "+ pnpm install --store-dir $PNPM_STORE_DIR (manifest: $WORKING_FOLDER/package.json)"
 pnpm install --store-dir "$PNPM_STORE_DIR" || fail "'pnpm install' failed."
-if [ -d node_modules/cheerio ]; then
-  echo "cheerio already in $WORKING_FOLDER/node_modules"
+# The packages of the conformance tests, which the app does not declare. Playwright is pinned: the mockups that the
+# visual tests compare with were taken with its Chromium, and another version renders a little differently.
+TEST_PACKAGES="cheerio playwright@1.66.1 pngjs@7.0.0 pixelmatch@8.0.0"
+missing=""
+for package in $TEST_PACKAGES; do
+  name="${package%@*}"
+  wanted="${package#"$name"}"; wanted="${wanted#@}"
+  have="$(node -p "try { require('./node_modules/$name/package.json').version } catch { '' }")"
+  if [ -z "$have" ] || { [ -n "$wanted" ] && [ "$have" != "$wanted" ]; }; then missing="$missing $package"; fi
+done
+if [ -n "$missing" ]; then
+  echo "+ pnpm add -D$missing --store-dir $PNPM_STORE_DIR"
+  pnpm add -D $missing --store-dir "$PNPM_STORE_DIR" || fail "'pnpm add -D$missing' failed."
 else
-  echo "+ pnpm add -D cheerio --store-dir $PNPM_STORE_DIR"
-  pnpm add -D cheerio --store-dir "$PNPM_STORE_DIR" || fail "'pnpm add -D cheerio' failed."
+  echo "Test packages already in $WORKING_FOLDER/node_modules: $TEST_PACKAGES"
 fi
+# The browser goes to the cache of Playwright in the home folder, kept between runs.
+echo "+ pnpm exec playwright install chromium --only-shell"
+pnpm exec playwright install chromium --only-shell || fail "'playwright install chromium' failed."
 echo "+ pnpm build"
 pnpm build || fail "'pnpm build' failed."
 [ -f dist/server.js ] || fail "'pnpm build' left no dist/server.js."

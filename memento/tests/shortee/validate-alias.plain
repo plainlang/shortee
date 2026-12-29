@@ -38,4 +38,7 @@ After a submission with URL `not a url` and alias `still-free`, submitting :Shor
 Of two submissions sent at the same time with the alias `race-alias` and the URLs `https://example.com/one` and `https://example.com/two`, exactly one shows `Your new URL has been created successfully!` and the other shows `Alias is already taken`.
 - `GET /race-alias`, without following redirects, returns HTTP 308 with the URL of the successful submission as `Location`.
 
+# invalid-alias-looks-like-mockup
+After submitting :ShortenForm: with URL `https://example.com/invalid` and alias `my website`, the page looks like the mockup `home-invalid-alias`.
+
 ***acceptance tests***

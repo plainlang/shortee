@@ -1,5 +1,5 @@
 #!/bin/bash
-# Runs Vitest HTTP conformance tests against a prepared Node.js (Express) build (activate-only variant).
+# Runs Vitest HTTP and visual (Playwright) conformance tests against a prepared Node.js (Express) build (activate-only variant).
 # prepare_environment_node.sh must have run first: it stages, installs and builds.
 # This script only starts the built app, runs the tests and stops the app.
 # Usage: run_conformance_tests_node.sh <build_folder> <conformance_tests_folder>
@@ -35,6 +35,16 @@ case "$1" in /*) BUILD_FOLDER="$1" ;; *) BUILD_FOLDER="$(pwd)/$1" ;; esac
 case "$2" in /*) CONFORMANCE_TESTS_FOLDER="$2" ;; *) CONFORMANCE_TESTS_FOLDER="$(pwd)/$2" ;; esac
 echo "Build folder (read-only): $BUILD_FOLDER"
 echo "Conformance tests folder (read-only): $CONFORMANCE_TESTS_FOLDER"
+# The memento holds the mockups that the visual tests compare with: the nearest folder above the tests with a
+# config.yaml (the tests are generated into plain_module/tests of the memento).
+MEMENTO_DIR="$CONFORMANCE_TESTS_FOLDER"
+while [ "$MEMENTO_DIR" != "/" ] && [ ! -f "$MEMENTO_DIR/config.yaml" ]; do MEMENTO_DIR="$(dirname "$MEMENTO_DIR")"; done
+if [ ! -f "$MEMENTO_DIR/config.yaml" ]; then
+  echo "Error: no memento (a folder with config.yaml) above $CONFORMANCE_TESTS_FOLDER."
+  exit $UNRECOVERABLE_ERROR_EXIT_CODE
+fi
+export MEMENTO_DIR
+echo "Memento folder (read-only, the mockups of the visual tests): $MEMENTO_DIR"
 
 banner 4 "Verify the prepared environment"
 WORKING_FOLDER="/tmp/node_conformance_$(basename "$BUILD_FOLDER")"

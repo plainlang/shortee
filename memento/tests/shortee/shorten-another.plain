@@ -11,4 +11,7 @@ After creating a short URL for `https://example.com/first`, the page has a link 
 # no-link-on-home-page
 `GET /` shows no link `Shorten another`.
 
+# result-looks-like-mockup
+After submitting :ShortenForm: with URL `https://example.com/a/very/long/path/to/shorten?with=query` and alias `my-website`, the page looks like the mockup `home-success`.
+
 ***acceptance tests***

@@ -34,4 +34,10 @@ Submitting :ShortenForm: with URL :BaseUrl: followed by `/abc` shows `Invalid ho
 - The URL textbox still holds that URL.
 - `Your new URL has been created successfully!` is not shown.
 
+# bad-url-looks-like-mockup
+After submitting :ShortenForm: with URL `not a url` and the alias field empty, the page looks like the mockup `home-invalid-url`.
+
+# own-host-looks-like-mockup
+After submitting :ShortenForm: with URL :BaseUrl: followed by `/abc` and the alias field empty, the page looks like the mockup `home-invalid-host`.
+
 ***acceptance tests***

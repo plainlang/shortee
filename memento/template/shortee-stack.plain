@@ -41,7 +41,7 @@ description: Shared tech stack, runtime settings, and testing setup of the Short
 
 ***test reqs***
 
-- :ConformanceTests: are `*.test.ts` files run with Vitest, driving :App: over HTTP with `fetch`, without a browser, at :BaseUrl:, read from `process.env.APP_BASE_URL`.
+- :ConformanceTests: are `*.test.ts` files run with Vitest, driving :App: over HTTP with `fetch`, without a browser, at :BaseUrl:, read from `process.env.APP_BASE_URL`. Visual tests, below, are the exception.
 
 - :ConformanceTests: read a page by parsing the response HTML with `cheerio`.
 
@@ -51,6 +51,13 @@ description: Shared tech stack, runtime settings, and testing setup of the Short
 
 - :ConformanceTests: must not access the internet.
 
-- :ConformanceTests: are prepared via the prepare script [test_scripts/prepare_environment_node.sh](test_scripts/prepare_environment_node.sh), which installs dependencies and builds :App:; it is run again after every change to :Implementation:.
+- :ConformanceTests: for a scenario that says a page looks like a mockup are visual tests:
+  - They drive :App: with `playwright` Chromium, headless, at a 1280 × 800 viewport and device scale factor 1, and fill and submit forms by clicking, with the browser's own form validation turned off.
+  - They take a full-page screenshot once the page's fonts have loaded.
+  - The mockup named `<name>` is the PNG file `resources/design/<name>.png` in the folder `process.env.MEMENTO_DIR`, read with `pngjs`.
+  - The screenshot has the size of the mockup, and `pixelmatch` with threshold 0.05 finds at most 0.05% of its pixels different; text that differs from the mockup, such as a port or an alias, counts among them.
+  - A failing visual test writes the screenshot and the `pixelmatch` diff image into the folder `shortee-visual` of the system's temporary folder, and its message names both files.
 
-- :ConformanceTests: are executed via the run script [test_scripts/run_conformance_tests_node.sh](test_scripts/run_conformance_tests_node.sh), which starts the prepared :App:.
+- :ConformanceTests: are prepared via the prepare script [test_scripts/prepare_environment_node.sh](test_scripts/prepare_environment_node.sh), which installs dependencies, the test packages `cheerio`, `playwright`, `pngjs` and `pixelmatch` and the Chromium of `playwright`, and builds :App:; it is run again after every change to :Implementation:.
+
+- :ConformanceTests: are executed via the run script [test_scripts/run_conformance_tests_node.sh](test_scripts/run_conformance_tests_node.sh), which starts the prepared :App: and sets `MEMENTO_DIR`.

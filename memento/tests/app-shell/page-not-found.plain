@@ -8,4 +8,7 @@ func_id: page-not-found
 # unknown-nested-path
 `GET /no/such/page` returns HTTP 404 and the page shows `Page not found` and the header link `Shortee`.
 
+# not-found-looks-like-mockup
+`GET /no-such-page` looks like the mockup `not-found`.
+
 ***acceptance tests***
