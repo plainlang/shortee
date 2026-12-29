@@ -70,8 +70,8 @@ You make a mockup by writing the page as HTML and taking its screenshot, the way
   memento folder, as `resources/design/<name>.png` next to the other mockups.
 - A mockup shows the page in the state that its visual scenario creates: the same inputs, and the base URL that the
   other mockups show.
-- When the change brings a new or changed value of the look (a size, a spacing, a color), write it into the
-  functional spec of the page as text too, unless the memento keeps such values where the factory may change them.
+- When the change brings a new or changed value of the look (a size, a spacing, a color), write it where the
+  memento keeps such values too.
 
 Then run `plain-healthcheck` and fix every failure it reports, until it passes.
 
