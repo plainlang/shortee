@@ -66,11 +66,12 @@ base:
 - `alias` is the alias field value with surrounding whitespace removed; when that is empty, a new :GeneratedAlias: that no :ShortUrl: has yet.
 - :ResultArea: shows a success :Alert: `Your new URL has been created successfully!`.
 - The page with the success :Alert: does not contain :ShortenForm:.
+- `GET /` looks like [home](resources/design/home.png).
 
 # validate-input
 :ShortenForm: rejects an invalid URL field value: nothing is stored, and the page still shows :ShortenForm:, with the submitted values in the URL field and the alias field.
-- A value that, after removing surrounding whitespace, is not an absolute URL starting with `http://` or `https://`, in upper or lower case: :ResultArea: stays empty, the message `URL does not have a valid format` shows in red under the URL field, and the URL field has `aria-invalid="true"` and a red outline.
-- A URL whose origin equals :BaseUrl:: :ResultArea: shows an error :Alert: `Invalid host`.
+- A value that, after removing surrounding whitespace, is not an absolute URL starting with `http://` or `https://`, in upper or lower case: :ResultArea: stays empty, the message `URL does not have a valid format` shows in red under the URL field, and the URL field has `aria-invalid="true"` and a red outline. The page looks like [home-invalid-url](resources/design/home-invalid-url.png).
+- A URL whose origin equals :BaseUrl:: :ResultArea: shows an error :Alert: `Invalid host`. The page looks like [home-invalid-host](resources/design/home-invalid-host.png).
 
 # result-urls
 Below the success :Alert:, :ResultArea: shows two entries, separated by horizontal rules, under a visually hidden level-2 heading `Shortened URL Result`.
@@ -94,6 +95,7 @@ After a successful submission, :ResultArea: ends with a link `Shorten another` t
 - It opens in the same tab.
 - It looks like the `Shorten it` button: in :PrimaryColor:, right-aligned.
 - It is not shown on `GET /` or after a rejected submission.
+- The page after a successful submission looks like [home-success](resources/design/home-success.png).
 
 # validate-alias
 :ShortenForm: rejects an alias field value that, after removing surrounding whitespace, is not empty and is invalid or taken: nothing is stored, and the page still shows :ShortenForm:, with the submitted values in the URL field and the alias field.
@@ -101,4 +103,5 @@ After a successful submission, :ResultArea: ends with a link `Shorten another` t
 - A valid alias is taken when a :ShortUrl: has it, even one with the same `url`, or when :App: itself serves a page or file at `/<alias>`; the message is `Alias is already taken`.
 - The message shows in red under the alias field, which has `aria-invalid="true"` and a red outline; :ResultArea: shows nothing about the alias.
 - The URL and the alias are both checked on every submission; when both are rejected, both errors show.
+- A page with a rejected alias looks like [home-invalid-alias](resources/design/home-invalid-alias.png).
 - When several submissions ask for the same free alias at the same time, one gets it and the others are rejected as taken.
