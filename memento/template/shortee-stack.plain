@@ -16,6 +16,8 @@ description: Shared tech stack, runtime settings, and testing setup of the Short
   - success: green text `#15803d` on `#dcfce7`, check-circle icon
   - error: red text `#dc2626` on `#fee2e2`, warning icon
 
+- :DesignValues: are the exact sizes, spacing and colors of the pages, in [design values](resources/design/values.md).
+
 ***implementation reqs***
 
 - :Implementation: is an Express 5 server in TypeScript (strict mode), run on Node.js 22 and managed with pnpm.
@@ -31,7 +33,7 @@ description: Shared tech stack, runtime settings, and testing setup of the Short
 - The font is Inter, from `@fontsource/inter`, served by :App: itself.
 
 - Pages match the mockups that the functional specs link in layout, sizes, spacing, font weights and colors; text and URLs in a mockup are examples, and the text of the specs wins.
-  - The exact sizes, spacing and colors are in [design values](resources/design/values.md); where a mockup seems to differ from them, they win.
+  - Pages use :DesignValues:; where a mockup seems to differ from them, they win.
 
 - `package.json` has the scripts `dev`, `build`, `start`, and the dev dependency `vitest`.
 
