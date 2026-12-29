@@ -48,6 +48,7 @@ description: Shared tech stack, runtime settings, and testing setup of the Short
 - :ConformanceTests: submit a form with an `application/x-www-form-urlencoded` `POST` to the form's action, carrying every field of the form in the fetched HTML, hidden ones included; the outcome is read from the response HTML.
 
 - :ConformanceTests: create short URLs only through the home page form; each case uses the short URLs it created itself.
+  - All cases share one running :App: and its stored short URLs, and an alias is never freed, so no two scenarios create the same alias.
 
 - :ConformanceTests: must not access the internet.
 
