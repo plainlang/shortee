@@ -6,7 +6,8 @@
 // out in files (frontmatter, modules, imports, config.yaml) does not matter, only the content it gives.
 //
 // Allowed: any change of the definitions, the functional specs (new, changed or deleted functionalities), the
-// conformance and acceptance tests, and the resources that only they link to.
+// conformance and acceptance tests, and the resources that only they link to. Such a resource is a text file, or a PNG
+// or JPEG image of at most 3.5 MiB with the extension of its format, as rs-toolkit allows (a mockup, a screenshot).
 // Not allowed: any change of the implementation reqs and the test reqs (an added, removed or changed req), and of
 // a file that one of them links to (such as a test script). A memento that plain-parser cannot read fails too.
 //
@@ -28,6 +29,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { readFileSync, writeFileSync, existsSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+import { MAX_IMAGE_BYTES, extensionFits, imageType } from './images.mjs';
 
 const FORMAT_VERSION = 2; // the version of the JSON of plain-parser parse that this check reads
 const FIXED_SECTIONS = ['implementation reqs', 'test reqs'];
@@ -151,6 +153,18 @@ function content(root, label) {
   return result;
 }
 
+// Why a new or changed resource of the parts that may change is not allowed, or null when it is: it must be text,
+// or a PNG or JPEG image within the size that rs-toolkit allows, with the extension of its format.
+function resourceProblem(target, bytes) {
+  const type = imageType(bytes);
+  if (type) {
+    if (!extensionFits(target, type)) return `a ${type === 'png' ? 'PNG' : 'JPEG'} image whose extension does not say so`;
+    if (bytes.length > MAX_IMAGE_BYTES) return 'an image larger than 3.5 MiB';
+    return null;
+  }
+  return bytes.includes(0) ? 'not a text file, nor a PNG or JPEG image' : null;
+}
+
 // In full: the comment that hands the issue to a developer shows it.
 const oneLine = (text) => text.replace(/\s+/g, ' ');
 
@@ -206,7 +220,7 @@ function compare(before, after, files, base, head) {
     violation(`${file}: ${kind}, but it is not part of the memento (only .plain files and resources may change)`);
   }
 
-  // The files that the content links to: those of the reqs may not change; the others may, if they stay text.
+  // The files that the content links to: those of the reqs may not change; the others may, if they stay text or images.
   const all = new Set([...before.links.free, ...before.links.fixed, ...after.links.free, ...after.links.fixed]);
   for (const target of [...all].sort()) {
     const old = before.read(target);
@@ -215,10 +229,10 @@ function compare(before, after, files, base, head) {
     const kind = old === null ? 'new' : now === null ? 'deleted' : 'changed';
     if (before.links.fixed.has(target) || after.links.fixed.has(target)) {
       violation(`${target}: ${kind}, but an implementation req or a test req links to it`);
-    } else if (now !== null && now.includes(0)) {
-      violation(`${target}: ${kind} resource that is not a text file`);
+    } else if (now !== null && resourceProblem(target, now)) {
+      violation(`${target}: ${kind} resource that is ${resourceProblem(target, now)}`);
     } else {
-      result.resources.push({ file: target, kind });
+      result.resources.push({ file: target, kind, ...(now !== null && imageType(now) ? { image: imageType(now) } : {}) });
     }
   }
 

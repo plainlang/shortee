@@ -317,11 +317,72 @@ test('a resource deleted together with its link passes', (t) => {
   assert.deepEqual(run.result.resources, [{ file: 'resources/item.schema.json', kind: 'deleted' }]);
 });
 
-test('a new resource that is not text fails', (t) => {
+// The first bytes of an image say its format: plain-parser and memento-check read no more of it.
+const PNG = Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), Buffer.from('\0\0\0\rIHDR rest of the image')]);
+const JPEG = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.from('\0\x10JFIF\0 rest of the image')]);
+const LINK_IMAGE = (file) => ['- The name is required.', `- The name is required.\n- The form looks like [the mockup](${file}).`];
+
+test('a new PNG image linked from a functional spec passes', (t) => {
   const dir = repo(t);
-  write(dir, 'memento/resources/logo.png', 'PNG\0\0binary');
+  write(dir, 'memento/resources/design/form.png', PNG);
+  edit(dir, 'memento/app.plain', ...LINK_IMAGE('resources/design/form.png'));
+  const run = check(dir);
+  passes(run);
+  assert.deepEqual(run.result.resources, [{ file: 'resources/design/form.png', kind: 'new', image: 'png' }]);
+  assert.deepEqual(counts(run.result), { ...NO_CHANGE, changed: ['app:add-item'] });
+});
+
+test('a new JPEG image linked from a definition passes', (t) => {
+  const dir = repo(t);
+  write(dir, 'memento/resources/photo.jpeg', JPEG);
+  edit(dir, 'memento/app.plain', '- :Item: is a thing with a name.', '- :Item: is a thing with a name, shown as in [the photo](resources/photo.jpeg).');
+  const run = check(dir);
+  passes(run);
+  assert.deepEqual(run.result.resources, [{ file: 'resources/photo.jpeg', kind: 'new', image: 'jpeg' }]);
+});
+
+test('a replaced image passes', (t) => {
+  const dir = repo(t);
+  write(dir, 'memento/resources/design/form.png', PNG);
+  edit(dir, 'memento/app.plain', ...LINK_IMAGE('resources/design/form.png'));
+  git(dir, 'add', '-A');
+  git(dir, 'commit', '-qm', 'mockup');
+  write(dir, 'memento/resources/design/form.png', Buffer.concat([PNG, Buffer.from('a new look')]));
+  const run = check(dir);
+  passes(run);
+  assert.deepEqual(run.result.resources, [{ file: 'resources/design/form.png', kind: 'changed', image: 'png' }]);
+  assert.deepEqual(counts(run.result), NO_CHANGE);
+});
+
+test('a new resource that is neither text nor a PNG or JPEG image fails', (t) => {
+  const dir = repo(t);
+  write(dir, 'memento/resources/logo.png', 'GIF89a\0\0binary');
   edit(dir, 'memento/app.plain', '- :Item: is a thing with a name.', '- :Item: is a thing with a name, shown with the [logo](resources/logo.png).');
-  fails(check(dir), [/resources\/logo\.png: new resource that is not a text file/]);
+  fails(check(dir), [/resources\/logo\.png: new resource that is not a text file, nor a PNG or JPEG image/]);
+});
+
+test('an image with the extension of another format fails', (t) => {
+  const dir = repo(t);
+  write(dir, 'memento/resources/form.jpg', PNG);
+  edit(dir, 'memento/app.plain', ...LINK_IMAGE('resources/form.jpg'));
+  fails(check(dir), [/resources\/form\.jpg: new resource that is a PNG image whose extension does not say so/]);
+});
+
+test('an image larger than 3.5 MiB fails', (t) => {
+  const dir = repo(t);
+  write(dir, 'memento/resources/form.png', Buffer.concat([PNG, Buffer.alloc(3.5 * 1024 * 1024)]));
+  edit(dir, 'memento/app.plain', ...LINK_IMAGE('resources/form.png'));
+  fails(check(dir), [/resources\/form\.png: new resource that is an image larger than 3\.5 MiB/]);
+});
+
+test('an image linked from an implementation req fails', (t) => {
+  const dir = repo(t);
+  write(dir, 'memento/resources/form.png', PNG);
+  edit(dir, 'memento/app.plain', '- Items live in memory', '- Pages look like [the mockup](resources/form.png).\n\n- Items live in memory');
+  fails(check(dir), [
+    /implementation reqs: added or changed: - Pages look like/,
+    /resources\/form\.png: new, but an implementation req or a test req links to it/,
+  ]);
 });
 
 test('a changed resource of an implementation req fails', (t) => {
