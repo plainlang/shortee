@@ -45,10 +45,38 @@ These skills are written for a conversation with a user. Here there is none: whe
 user, take the clear pick yourself, the one the issue and the decisions make clear. When there is no clear
 pick, stop: change nothing more and write the result with the status `escalate`.
 
+## Mockups
+
+The functional specs link mockups: PNG images of pages, at 1280 × 800, that the regenerated app must match. Its
+visual tests compare each page with its mockup pixel by pixel, so a change of how a page looks must change its mockup
+too, or the regeneration fails. When the change alters the look of a page that has a mockup, update that mockup; when
+it adds a page, or a state of a page that a visual scenario should check, add a mockup for it, linked from the
+functional spec that shapes that page, with a scenario `looks like the mockup <name>` in its test plain file. Leave
+every other mockup as it is.
+
+You make a mockup by writing the page as HTML and taking its screenshot, the way the visual tests take theirs:
+
+    {{MOCKUP}} <page.html> <screenshot.png> [--compare <png>]
+
+- Write each page as one self-contained HTML file in `{{MOCKUP_PAGES}}`, with all its CSS in the file and the font
+  `Inter` (weights 400 to 700 are there); it loads nothing from the network. These pages are throwaway files: only
+  the PNG goes into the memento.
+- Build the page from the mockup it replaces and from the exact values that the memento gives for the look (sizes,
+  spacing, colors, fonts). First rebuild the page as it is now: take the screenshot into `{{MOCKUP_PAGES}}` with
+  `--compare` against the current mockup in `memento/`, look at the screenshot and at the diff image with the Read
+  tool, and correct the page until no pixel differs. Only then make the change. A new page starts from the mockup of
+  a page like it.
+- After the change, compare again: pixels may differ only where the change is. Then take the screenshot into the
+  memento folder, as `resources/design/<name>.png` next to the other mockups.
+- A mockup shows the page in the state that its visual scenario creates: the same inputs, and the base URL that the
+  other mockups show.
+- When the change brings a new or changed value of the look (a size, a spacing, a color), write it into the
+  functional spec of the page as text too, unless the memento keeps such values where the factory may change them.
+
 Then run `plain-healthcheck` and fix every failure it reports, until it passes.
 
 Change only files under `memento/`. Do not regenerate the code and do not touch generated code. Read files
-with the Read tool and change them with the Edit and Write tools. Run each shell command on its own: no pipes,
+with the Read tool and change them with the Edit and Write tools; make mockups only with the command above. Run each shell command on its own: no pipes,
 `;`, `&&`, loops or `cd`, which are refused.
 
 ## Result

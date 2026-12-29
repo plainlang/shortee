@@ -2,10 +2,14 @@
 # spec: the top module that the factory works on; its config.yaml names the build-dest (src/).
 # tools: the versions of the tools that the factory runs with: Node.js and pnpm (to regenerate, test and
 # build the code), rs-toolkit (the skills of Claude Code, and plain-parser) and Claude Code, which the agent steps
-# run (.github/actions/claude).
+# run (.github/actions/claude). playwright and inter: the versions the memento step takes mockups with
+# (.github/factory/mockup.mjs); playwright must be the version that the test scripts of the memento pin for the visual
+# tests, and inter the version of @fontsource/inter that the app serves, so that a mockup and the app give the same pixels.
 spec: memento/shortee.plain
 tools:
   node: "22.24.0"
   pnpm: "10.34.10"
   rs-toolkit: "1.4.0"
   claude-code: "2.1.345"
+  playwright: "1.66.1"
+  inter: "6.0.1"

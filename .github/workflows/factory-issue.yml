@@ -60,6 +60,12 @@
 # The jobs that run Claude Code can only read the repository: the text of an issue comes from its author. Separate
 # jobs check what Claude Code wrote (a valid decision; a memento change that passes memento-check, run from a clean
 # checkout) and write it to the issue and the repository.
+#
+# Mockups: the functional specs link PNG mockups of the pages, which the visual tests of the regenerated app compare
+# with. When a change alters how a page looks, the memento step changes its mockup: it writes the page as a throwaway
+# HTML file and takes its screenshot with .github/factory/mockup.mjs (Playwright and Inter in the versions of
+# factory.yaml, as the visual tests take theirs), comparing it with the old mockup. The review gets the old mockups
+# to compare with, and the pull request shows them before and after (section Design, .github/factory/design-section.mjs).
 name: factory-issue
 run-name: "factory: ${{ (github.event.pull_request || github.event.issue.pull_request) && 'pull request' || 'issue' }} #${{ github.event.pull_request.number || github.event.issue.number }}"
 
@@ -447,9 +453,26 @@ jobs:
           echo "head=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
           node "$t/prompt.mjs" "$t/memento-prompt.md" "$out/prompt.md" "$MODE" \
             "ISSUE_FILE=$out/issue.md" "DECISION_FILE=$out/decision.json" "PR_FILE=$out/pr.md" "ISSUE=$ISSUE" \
-            "PR=$PR" "REVISION=$REVISION" "BASE=$BASE" "SPEC=$SPEC" "OUT_DIR=$out"
+            "PR=$PR" "REVISION=$REVISION" "BASE=$BASE" "SPEC=$SPEC" "OUT_DIR=$out" \
+            "MOCKUP=node $RUNNER_TEMP/mockup-tools/mockup.mjs" "MOCKUP_PAGES=$out/mockups"
 
-      # Claude Code changes files in the checkout, which has no credentials; the job below checks and pushes.
+      # The tools that take the screenshot of a mockup page (.github/factory/mockup.mjs), outside the checkout: Playwright
+      # with its Chromium, pngjs and pixelmatch, and the font Inter, in the versions of factory.yaml.
+      - name: Install the mockup tools
+        run: |
+          set -euo pipefail
+          d="$RUNNER_TEMP/mockup-tools"
+          mkdir -p "$d" "$RUNNER_TEMP/factory/mockups"
+          cp "$RUNNER_TEMP/tools/.github/factory/mockup.mjs" "$d/"
+          jq -n --arg playwright "$(yq -r '.tools.playwright' factory.yaml)" --arg inter "$(yq -r '.tools.inter' factory.yaml)" \
+            '{type: "module", private: true, dependencies: {playwright: $playwright, "@fontsource/inter": $inter, pngjs: "7.0.0", pixelmatch: "8.0.0"}}' \
+            > "$d/package.json"
+          cd "$d"
+          npm install --no-audit --no-fund --loglevel=error
+          npx playwright install --with-deps --only-shell chromium
+
+      # Claude Code changes files in the checkout, which has no credentials; the job below checks and pushes. mockup.mjs
+      # takes the screenshot of a mockup page that it writes as HTML into the folder mockups: the only way it makes an image.
       - name: Run Claude Code
         id: claude
         uses: ./.github/actions/claude
@@ -458,8 +481,16 @@ jobs:
           prompt: Read the file ${{ runner.temp }}/factory/prompt.md and follow its instructions.
           model: ${{ vars.FACTORY_MODEL || 'claude-opus-5-6' }}
           max-turns: 200
-          allowed-tools: "Read,Write,Edit,Glob,Grep,Skill,TodoWrite,Bash(plain-parser:*),Bash(ls:*),Bash(find:*),Bash(grep:*),Bash(git diff:*),Bash(git status:*)"
+          allowed-tools: "Read,Write,Edit,Glob,Grep,Skill,TodoWrite,Bash(plain-parser:*),Bash(ls:*),Bash(find:*),Bash(grep:*),Bash(git diff:*),Bash(git status:*),Bash(node ${{ runner.temp }}/mockup-tools/mockup.mjs:*)"
           add-dir: ${{ runner.temp }}/factory
+
+      # The mockup pages are throwaway files: kept with the run only to see how a mockup was made.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: mockup-pages
+          path: ${{ runner.temp }}/factory/mockups/
+          if-no-files-found: ignore
 
       - name: Write the patch
         id: result
@@ -759,10 +790,16 @@ jobs:
           node "$t/status.mjs" "$ISSUE" 4 started "the memento change is being reviewed"
           git checkout -q --detach "$BASE"
           git apply "$out/full.patch"
+          # The images as they were before the change, for the review to compare (the diff shows them only as binary).
+          mkdir -p "$out/before"
+          git diff --name-only --diff-filter=MD "$BASE" -- '*.png' '*.jpg' '*.jpeg' | while read -r f; do
+            mkdir -p "$out/before/$(dirname "$f")"
+            git show "$BASE:$f" > "$out/before/$f"
+          done
           node "$t/prompt.mjs" "$t/review-prompt.md" "$out/prompt.md" "$MODE" \
             "ISSUE_FILE=$out/issue.md" "DECISION_FILE=$out/decision.json" "PATCH_FILE=$out/full.patch" \
             "REVISION_PATCH_FILE=$out/memento.patch" "PR_FILE=$out/pr.md" "ISSUE=$ISSUE" "PR=$PR" \
-            "REVISION=$REVISION" "SPEC=$SPEC" "OUT_DIR=$out"
+            "REVISION=$REVISION" "SPEC=$SPEC" "OUT_DIR=$out" "BEFORE_DIR=$out/before"
 
       # A separate session, which did not write the change, reviews it; it writes only review.json.
       - name: Run Claude Code
@@ -988,6 +1025,7 @@ jobs:
       REPLY: ${{ needs.gate.outputs.reply }}
       REVISION: ${{ needs.triage.outputs.revision }}
       HEAD: ${{ needs.memento.outputs.head }}
+      BASE: ${{ needs.triage.outputs.base }}
       BRANCH: factory/issue-${{ needs.gate.outputs.issue }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -1059,6 +1097,16 @@ jobs:
               echo
               jq -r '.notes[] | "- \(.)"' "$r"
             fi
+            # The mockups before and after the change (.github/factory/design-section.mjs).
+            design="$(node "$RUNNER_TEMP/tools/design-section.mjs" "$RUNNER_TEMP/factory/check.json" "$BASE" "$(git rev-parse HEAD)")"
+            if [ -n "$design" ]; then
+              echo
+              echo "## Design"
+              echo
+              echo "<!-- factory:design -->"
+              echo "$design"
+              echo "<!-- /factory:design -->"
+            fi
             echo
             echo "Comment on this pull request, or on issue #${ISSUE}, to have the factory revise the memento change or answer a question."
             echo
@@ -1114,6 +1162,9 @@ jobs:
           # The pull request lists its revisions.
           printf -- '- **Revision %s** (`%s`): %s\n' "$REVISION" "$short" "$(tr '\n' ' ' <<<"$description" | sed 's/ *$//')" \
             | node "$t/pr-section.mjs" --append "$PR" revisions Revisions
+          # The mockups of the whole pull request, before and after, as of this revision.
+          design="$(node "$t/design-section.mjs" "$f/check.json" "$BASE" "$COMMIT")"
+          [ -z "$design" ] || node "$t/pr-section.mjs" "$PR" design Design <<<"$design"
           {
             echo "<!-- factory-round revision ${REVISION} -->"
             echo "**Revision ${REVISION}** · \`${short}\`"

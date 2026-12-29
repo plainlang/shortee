@@ -30,6 +30,9 @@ no file in the repository; you only write the review file named at the end.
 - The memento in `memento/` (top module `{{SPEC}}`) already has the change. Read the modules that the change
   touches, the functionalities next to the changed ones, and their test plain files, so that you judge the change
   in context. `git diff` shows the change too.
+- The mockups (PNG images linked from the specs) that the change adds or changes are in `memento/`; the diff shows
+  them only as binary. `{{BEFORE_DIR}}` has the changed ones as they were before, at the same paths from the root of
+  the repository. Look at both with the Read tool.
 
 The memento check (step ③) already made sure that only definitions, functional specs, tests and their resources
 changed, or a developer approved the other changes (for example, a library in the implementation requirements). Do
@@ -52,6 +55,9 @@ Look for problems that a careful developer would not let through:
   asked for; an existing functionality changed or deleted although the issue did not ask for it; a rule that
   contradicts the issue, an answer in its comments or a decision of the triage; a detail decided against the
   obvious reading of the issue.
+- **Mockups**: a mockup that does not show what the specs say, that changes more of the page than the issue asks
+  (a moved, resized or recolored part that the change does not touch), or a page whose look the change alters while
+  its mockup stays the same, so that its visual test would fail.
 - **Stupid**: a change that cannot work as written, or would make the regenerated app worse. For example: specs
   that contradict each other or the rest of the memento; a functionality that cannot be built within the app as
   the memento defines it; test scenarios that do not test what the spec says, or that cannot pass.
