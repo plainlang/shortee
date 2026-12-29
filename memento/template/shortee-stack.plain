@@ -30,6 +30,8 @@ description: Shared tech stack, runtime settings, and testing setup of the Short
 
 - The font is Inter, from `@fontsource/inter`, served by :App: itself.
 
+- Pages match the mockups that the functional specs link in layout, sizes, spacing, font weights and colors; text and URLs in a mockup are examples, and the text of the specs wins.
+
 - `package.json` has the scripts `dev`, `build`, `start`, and the dev dependency `vitest`.
 
 - :UnitTests: use Vitest and sit next to the code they test as `*.test.ts`.
