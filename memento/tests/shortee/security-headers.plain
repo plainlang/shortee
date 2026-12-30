@@ -1,0 +1,23 @@
+---
+module: shortee
+func_id: security-headers
+---
+
+***conformance tests***
+
+# home-page-headers
+`GET /` returns HTTP 200 with the headers `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin` and `X-Frame-Options: DENY`.
+
+# submission-headers
+Submitting :ShortenForm: with the URL `https://example.com/headers` returns a page with the success :Alert: and the headers `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin` and `X-Frame-Options: DENY`.
+
+# stylesheet-headers
+A `GET` of the stylesheet that the page `GET /` links returns HTTP 200 with the headers `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin` and `X-Frame-Options: DENY`.
+
+# redirect-headers
+After creating a short URL for `https://example.com/headers-redirect` on `/`, a `GET` of the `New URL` link's href, without following redirects, returns HTTP 308 with the headers `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin` and `X-Frame-Options: DENY`.
+
+# not-found-headers
+`GET /no/such/page` returns HTTP 404 with the headers `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin` and `X-Frame-Options: DENY`.
+
+***acceptance tests***

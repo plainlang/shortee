@@ -102,3 +102,9 @@ After a successful submission, :ResultArea: ends with a link `Shorten another` t
 - The message shows in red under the alias field, which has `aria-invalid="true"` and a red outline; :ResultArea: shows nothing about the alias.
 - The URL and the alias are both checked on every submission; when both are rejected, both errors show.
 - When several submissions ask for the same free alias at the same time, one gets it and the others are rejected as taken.
+
+# security-headers
+Every response of :App: has these headers, whether it is a page, a CSS or font file, a redirect or an error, HTTP 404 and HTTP 500 included:
+- `X-Content-Type-Options: nosniff`
+- `Referrer-Policy: strict-origin-when-cross-origin`
+- `X-Frame-Options: DENY`
