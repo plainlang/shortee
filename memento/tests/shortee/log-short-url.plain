@@ -1,0 +1,22 @@
+---
+module: shortee
+func_id: log-short-url
+---
+
+***conformance tests***
+
+# logs-generated-alias
+After creating a short URL for ` https://example.com/log?x=1&y=2 `, with a space on each side and the alias field empty, the stdout of :App: holds exactly one line that is a JSON object with an `alias` field.
+- The object has exactly the fields `alias`, `url` and `createdAt`.
+- `alias` is the last path segment of the `New URL` link's href.
+- `url` is `https://example.com/log?x=1&y=2`.
+- `createdAt` is a UTC time in ISO 8601 with milliseconds and `Z`, the same text as `createdAt` in the line of `links.jsonl`.
+
+# logs-chosen-alias
+After creating a short URL for `https://example.com/chosen` with the alias `log-chosen`, the stdout of :App: holds exactly one line that is a JSON object with the `alias` `log-chosen`, and its `url` is `https://example.com/chosen`.
+
+# logs-only-at-creation
+:App: starts with a `links.jsonl` of one `link-created` line with the alias `Early12345` and the URL `https://example.com/early`; after `GET /Early12345` returns HTTP 308, a short URL is created for `https://example.com/new` with the alias `log-new`.
+- The stdout of :App: holds exactly one line that is a JSON object with an `alias` field, and that `alias` is `log-new`.
+
+***acceptance tests***

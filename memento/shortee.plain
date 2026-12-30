@@ -53,7 +53,7 @@ base:
 
 ***test reqs***
 
-- :ConformanceTests: of `keep-links` do not use the :App: at :BaseUrl:: each starts its own with `node dist/server.js` in the working directory of the test run, on a free port, with `APP_BASE_URL` set to that port's origin and a temporary `DATA_DIR`, and stops it at the end. A restart keeps the port and `DATA_DIR`.
+- :ConformanceTests: of `keep-links` and `log-short-url` do not use the :App: at :BaseUrl:: each starts its own with `node dist/server.js` in the working directory of the test run, on a free port, with `APP_BASE_URL` set to that port's origin and a temporary `DATA_DIR`, and stops it at the end. A restart keeps the port and `DATA_DIR`.
 
 - :ConformanceTests: that start :App: with a prepared `links.jsonl` write its lines themselves, in the format that the implementation reqs give, not with code of :App:.
 
@@ -102,3 +102,9 @@ After a successful submission, :ResultArea: ends with a link `Shorten another` t
 - The message shows in red under the alias field, which has `aria-invalid="true"` and a red outline; :ResultArea: shows nothing about the alias.
 - The URL and the alias are both checked on every submission; when both are rejected, both errors show.
 - When several submissions ask for the same free alias at the same time, one gets it and the others are rejected as taken.
+
+# log-short-url
+Once a new :ShortUrl: is stored, :App: writes one line to stdout: a JSON object with exactly the fields `alias`, `url` and `createdAt`, holding the stored values.
+- `createdAt` is in UTC, in ISO 8601 with three-digit milliseconds and `Z`.
+- The line has no prefix and ends with `\n`.
+- Each :ShortUrl: is logged once, at creation: a rejected submission, a :ShortUrl: that cannot be stored, a redirect, and a :ShortUrl: read at start write no such line.
