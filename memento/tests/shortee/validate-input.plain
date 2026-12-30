@@ -34,4 +34,19 @@ Submitting :ShortenForm: with URL :BaseUrl: followed by `/abc` shows `Invalid ho
 - The URL textbox still holds that URL.
 - `Your new URL has been created successfully!` is not shown.
 
+# too-long-rejected
+Submitting :ShortenForm: with URL `https://example.com/` followed by `a` up to a total of 2049 characters, and alias `long-alias`, shows `URL is too long` under the URL field.
+- The URL textbox has `aria-invalid="true"` and still holds the whole URL; the alias textbox still holds `long-alias`.
+- `Your new URL has been created successfully!` is not shown.
+- `GET /long-alias` returns HTTP 404.
+
+# longest-url-accepted
+Submitting :ShortenForm: with URL `https://example.com/` followed by `a` up to a total of 2048 characters, with two spaces before and after it, shows `Your new URL has been created successfully!`.
+
+# too-long-bad-format
+Submitting :ShortenForm: with 2049 times `a` as the URL shows `URL does not have a valid format` under the URL field, and `URL is too long` is not shown.
+
+# too-long-own-host
+Submitting :ShortenForm: with URL :BaseUrl: followed by `/` and then `a` up to a total of 2049 characters shows `URL is too long` under the URL field, and `Invalid host` is not shown.
+
 ***acceptance tests***
