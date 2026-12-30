@@ -11,4 +11,7 @@ After creating a short URL for `https://example.com/page?x=1` on `/`, a `GET` of
 # redirect-chosen-alias
 After creating a short URL for `https://example.com/chosen` with the alias `chosen-alias`, `GET /chosen-alias`, without following redirects, returns HTTP 308 with `Location` `https://example.com/chosen`.
 
+# redirect-not-cached
+After creating a short URL for `https://example.com/not-cached` on `/`, a `GET` of the `New URL` link's href, without following redirects, returns HTTP 308 with `Cache-Control` `no-store`.
+
 ***acceptance tests***

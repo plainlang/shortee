@@ -81,7 +81,7 @@ Below the success :Alert:, :ResultArea: shows two entries, separated by horizont
 - The `New URL` entry has a small outlined `Copy` button with a copy icon. Clicking it puts the :ShortenedUrl: on the clipboard; the button then reads `Copied` with a check icon for 2 seconds, and `Copy` again after.
 
 # redirect-alias
-`GET /<alias>` for a :ShortUrl: returns HTTP 308 with the `Location` header set to its `url`; when no :ShortUrl: has that alias, it returns the same HTTP 404 `Page not found` page as any unknown path.
+`GET /<alias>` for a :ShortUrl: returns HTTP 308 with the `Location` header set to its `url` and the header `Cache-Control: no-store`; when no :ShortUrl: has that alias, it returns the same HTTP 404 `Page not found` page as any unknown path.
 
 # keep-links
 Every :ShortUrl: outlives the running :App:: after a restart, or once another version of :App: replaces it, `GET /<alias>` still redirects to its `url`.
