@@ -1,0 +1,24 @@
+---
+module: shortee
+func_id: health-check
+---
+
+***conformance tests***
+
+# healthz-answers-ok
+`GET /healthz` returns HTTP 200 with the content type `application/json` and a JSON body with exactly one field, `status`, set to `ok`.
+
+# healthz-alias-taken
+Submitting :ShortenForm: with URL `https://example.com/health` and alias `healthz` shows `Alias is already taken` under the alias field.
+- `Your new URL has been created successfully!` is not shown.
+
+# healthz-other-case-free
+Submitting :ShortenForm: with URL `https://example.com/health-case` and alias `Healthz` shows `Your new URL has been created successfully!`.
+- `GET /Healthz`, without following redirects, returns HTTP 308 with `Location` `https://example.com/health-case`.
+
+# stored-healthz-alias
+:App: starts with a `links.jsonl` of one `link-created` line with the alias `healthz` and the URL `https://example.com/stored`.
+- `GET /healthz`, without following redirects, returns HTTP 200 with the JSON body `{"status":"ok"}`.
+- `links.jsonl` still holds the same line, byte for byte.
+
+***acceptance tests***

@@ -53,7 +53,7 @@ base:
 
 ***test reqs***
 
-- :ConformanceTests: of `keep-links` do not use the :App: at :BaseUrl:: each starts its own with `node dist/server.js` in the working directory of the test run, on a free port, with `APP_BASE_URL` set to that port's origin and a temporary `DATA_DIR`, and stops it at the end. A restart keeps the port and `DATA_DIR`.
+- :ConformanceTests: of `keep-links`, and of the scenario `stored-healthz-alias` of `health-check`, do not use the :App: at :BaseUrl:: each starts its own with `node dist/server.js` in the working directory of the test run, on a free port, with `APP_BASE_URL` set to that port's origin and a temporary `DATA_DIR`, and stops it at the end. A restart keeps the port and `DATA_DIR`.
 
 - :ConformanceTests: that start :App: with a prepared `links.jsonl` write its lines themselves, in the format that the implementation reqs give, not with code of :App:.
 
@@ -102,3 +102,9 @@ After a successful submission, :ResultArea: ends with a link `Shorten another` t
 - The message shows in red under the alias field, which has `aria-invalid="true"` and a red outline; :ResultArea: shows nothing about the alias.
 - The URL and the alias are both checked on every submission; when both are rejected, both errors show.
 - When several submissions ask for the same free alias at the same time, one gets it and the others are rejected as taken.
+
+# health-check
+`GET /healthz` returns HTTP 200 with the content type `application/json` and the body `{"status":"ok"}`, whatever the state of the stored :ShortUrl: items.
+- Only this exact lower-case path is the health check; `Healthz` is an alias like any other.
+- :ShortenForm: rejects the alias `healthz` with `Alias is already taken`, like the path of any page :App: serves.
+- As the one exception to the redirect of stored aliases, `GET /healthz` answers the health check even when a :ShortUrl: has the alias `healthz`.
