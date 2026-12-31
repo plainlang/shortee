@@ -1,0 +1,34 @@
+---
+module: shortee
+func_id: validate-alias
+---
+
+***conformance tests***
+
+# invalid-alias
+Submitting :ShortenForm: with URL `https://example.com/invalid` and each of the aliases `ab`, `c` repeated 51 times, `my_website`, `my website`, `a/b/c` and `café` shows `Alias must be 3 to 50 letters, digits or hyphens` under the alias field.
+- The `Custom alias` textbox has `aria-invalid="true"` and still holds the submitted alias.
+- The URL textbox still holds `https://example.com/invalid` and has no `aria-invalid="true"`.
+- `Your new URL has been created successfully!` is not shown.
+
+# taken-custom-alias
+After creating a short URL for `https://example.com/first-owner` with alias `taken-alias`, submitting :ShortenForm: with URL `https://example.com/second-owner` and alias `taken-alias` shows `Alias is already taken` under the alias field.
+- The `Custom alias` textbox has `aria-invalid="true"` and still holds `taken-alias`.
+- The URL textbox still holds `https://example.com/second-owner`.
+- `Your new URL has been created successfully!` is not shown.
+- `GET /taken-alias` still returns HTTP 308 with `Location` `https://example.com/first-owner`.
+
+# taken-same-url
+After creating a short URL for `https://example.com/same` with alias `same-url`, submitting :ShortenForm: with the same URL and alias shows `Alias is already taken` under the alias field.
+
+# taken-generated-alias
+After creating a short URL with the alias field empty, submitting :ShortenForm: with URL `https://example.com/other` and the generated alias shows `Alias is already taken` under the alias field.
+
+# both-fields-rejected
+Submitting :ShortenForm: with URL `not a url` and alias `ab` shows `URL does not have a valid format` under the URL field and `Alias must be 3 to 50 letters, digits or hyphens` under the alias field.
+- Both textboxes have `aria-invalid="true"` and still hold the submitted values.
+
+# own-host-and-invalid-alias
+Submitting :ShortenForm: with URL :BaseUrl: followed by `/abc` and alias `ab` shows `Invalid host` and, under the alias field, `Alias must be 3 to 50 letters, digits or hyphens`.
+
+***acceptance tests***
