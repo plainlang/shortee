@@ -6,10 +6,25 @@ func_id: create-short-url
 ***conformance tests***
 
 # empty-form
-`GET /` shows a textbox labelled `URL` (required, type `url`, empty), an enabled `Shorten it` button, and no text `Your new URL has been created successfully!`.
+`GET /` shows a textbox labelled `URL` (required, type `url`, empty), below it a textbox labelled `Custom alias` (named `alias`, not required, empty), an enabled `Shorten it` button, and no text `Your new URL has been created successfully!`.
 
 # create-url
 Submitting :ShortenForm: with URL `https://example.com/some/path` shows `Your new URL has been created successfully!`.
-- The page has no URL textbox and no `Shorten it` button.
+- The page has no URL textbox, no `Custom alias` textbox and no `Shorten it` button.
+
+# custom-alias
+Submitting :ShortenForm: with URL `https://example.com/custom` and alias `My-Website-1` shows `Your new URL has been created successfully!` and a link to :BaseUrl: followed by `/My-Website-1`.
+
+# trimmed-alias
+Submitting :ShortenForm: with URL `https://example.com/trimmed` and alias `  trimmed-alias  ` shows a link to :BaseUrl: followed by `/trimmed-alias`.
+
+# whitespace-alias
+Submitting :ShortenForm: with URL `https://example.com/blank` and an alias of three spaces shows a link to :BaseUrl: followed by `/` and 10 letters or digits.
+
+# shortest-and-longest-alias
+Submitting :ShortenForm: with URL `https://example.com/length` and each of the aliases `a-1` and `b` repeated 50 times shows a link to :BaseUrl: followed by `/` and that alias.
+
+# case-sensitive-alias
+After creating a short URL with alias `Case-Test`, submitting :ShortenForm: with URL `https://example.com/case` and alias `case-test` shows a link to :BaseUrl: followed by `/case-test`.
 
 ***acceptance tests***
