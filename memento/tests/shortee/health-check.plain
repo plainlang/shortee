@@ -1,0 +1,11 @@
+---
+module: shortee
+func_id: health-check
+---
+
+***conformance tests***
+
+# returns-ok
+`GET /health` returns HTTP 200 with the content type `text/plain`, and the whole body is `OK`.
+
+***acceptance tests***

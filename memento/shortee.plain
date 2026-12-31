@@ -93,3 +93,8 @@ After a successful submission, :ResultArea: ends with a link `Shorten another` t
 - It opens in the same tab.
 - It looks like the `Shorten it` button: in :PrimaryColor:, right-aligned.
 - It is not shown on `GET /` or after a rejected submission.
+
+# health-check
+`GET /health` returns HTTP 200 with the content type `text/plain` and the body `OK`, without the page layout, whenever :App: is running.
+- It does not check whether a :ShortUrl: can be stored.
+- It takes precedence over the redirect of a :ShortUrl: with the alias `health`.
